@@ -38,7 +38,7 @@ async function loop() {
 function poke() {
   if (!B || !me || pending || Date.now() - lastTick < 2500) return; const G = B.G, t = now();
   const el_ = G && G.len - (G.endAt - t) / 1000;
-  const due = B.startAt && t >= B.startAt || G && !G.over && !G.stop && (t >= G.until + 3000 || t >= G.endAt + 3000 || G.hintAt && el_ >= G.hintAt) || G?.busy && t - G.stop > 100000 || G?.over && G.rate === 'none' && !G.booked;
+  const due = B.startAt && t >= B.startAt || G && !G.over && !G.stop && (t >= G.until + 3000 || t >= G.endAt + 3000 || G.hintAt && el_ >= G.hintAt) || G?.busy && t - G.stop > 140000 || G?.over && G.rate === 'none' && !G.booked;
   if (due) { lastTick = Date.now(); call('tick').then(pull).catch(() => {}); }
   else if (G?.over && G.rate === 'need') { lastTick = Date.now() + 5000; call('rate').then(pull).catch(() => {}); }
 }
