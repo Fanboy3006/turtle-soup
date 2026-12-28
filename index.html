@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>海龟汤</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><h1>海龟汤</h1><nav id="tabs" hidden><button id="tab-game" type="button">牌桌</button><button id="tab-book" type="button">账本</button></nav><p id="clock"></p></header>
+<main id="load"><p id="loadmsg">正在端汤…</p></main>
+
+<main id="join" hidden>
+  <section class="pane">
+    <h2>你是谁</h2><div id="names" class="row"></div>
+    <form id="joinform" class="line"><input id="newname" maxlength="12" autocomplete="off" placeholder="都不是？写个新名字" aria-label="新名字"><button class="go">进来</button></form>
+    <p class="err" id="joinerr" role="alert"></p>
+  </section>
+</main>
+
+<main id="lobby" hidden>
+  <section class="pane"><h2>谁上桌</h2><ul id="seats"></ul><button id="sit" class="go" type="button"></button></section>
+  <section class="pane">
+    <h2 id="startmsg">开一局</h2>
+    <div class="row"><button id="start" class="go" type="button">开局</button><button id="practice" type="button">练手，不记分</button><button id="wait" type="button" hidden>等等</button></div>
+    <p id="left"></p>
+    <ul id="rules">
+      <li>轮到谁谁问，60 秒，只能问能用「是」或「不是」回答的话。</li>
+      <li>有把握就点「还原」，120 秒内说清整件事。没说全停一轮。</li>
+      <li>每人押 2 分，1 分是 1/8 个 pizza。一份归第一个说全的人，没人说全就退回；另一份归 MVP，由裁判遮住名字评，流局也评。</li>
+      <li>一局 35 分钟，每 10 分钟自动给一个提示。</li>
+      <li>连着两次没动静算离席，随时能回来。中途能加入，照样押分；中途离开，押的分不退。</li>
+    </ul>
+  </section>
+</main>
+
+<main id="game" hidden>
+  <section id="soup"><h2 id="ptitle"></h2><p id="surface"></p></section>
+  <section id="turn">
+    <div id="bowl"><svg viewBox="0 0 200 200" aria-hidden="true">
+      <circle cx="100" cy="104" r="95" fill="#3a0a12"/><circle cx="100" cy="100" r="95" fill="#fbfaf6"/>
+      <circle cx="100" cy="100" r="88" fill="none" stroke="#1f49c9" stroke-width="5"/>
+      <circle cx="100" cy="100" r="80" fill="none" stroke="#1f49c9" stroke-width="5" stroke-dasharray="3 9" stroke-linecap="round"/>
+      <circle cx="100" cy="100" r="72" fill="#d9dde6"/><circle id="broth" cx="100" cy="100" r="70" fill="#e0912f"/></svg><strong id="sec"></strong></div>
+    <div id="who"><p id="now" aria-live="polite"></p><p id="next"></p><p id="hint"></p></div>
+  </section>
+  <section id="answers"><div id="last" aria-live="polite"></div><ol id="log"></ol></section>
+  <form id="ask">
+    <div id="modes" role="group" aria-label="这一轮做什么"><button id="m-ask" type="button">提问</button><button id="m-solve" type="button">还原</button></div>
+    <textarea id="q" rows="2" maxlength="600" aria-label="你的话"></textarea><button id="send" class="go">发</button>
+  </form>
+  <div id="foot"><p id="msg" role="status"></p><div class="row"><button id="skip" type="button">跳过</button><button id="again" type="button">不服，重判</button><button id="heard" type="button">我听过，换题</button><button id="enter" class="go" type="button"></button><button id="leave" type="button">离席</button><button id="quit" type="button"></button></div></div>
+</main>
+
+<main id="over" hidden>
+  <section class="pane"><h2 id="ohead"></h2><p id="ores"></p><div id="mvp" aria-live="polite"></div><p id="truth"></p></section>
+  <section class="pane"><h2>关键点</h2><ol id="okeys"></ol><h2>出处</h2><ul id="osrc"></ul><p id="ohash"></p><button id="close" class="go" type="button">收碗，回大厅</button><details><summary>全部问答</summary><ol id="olog"></ol></details></section>
+</main>
+
+<main id="book" hidden>
+  <section class="pane"><h2>谁欠谁</h2><div id="bal"></div><p id="settle"></p><button id="paid" class="go" type="button" hidden>请过了，两清 8 分</button></section>
+  <section class="pane"><h2>流水</h2><ol id="led"></ol><h2>换设备</h2><p>在另一台设备上打开你的专属链接，就还是你。别发给别人。</p><button id="mylink" type="button">复制我的换设备链接</button></section>
+</main>
+<p id="toast" role="alert" hidden></p>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
