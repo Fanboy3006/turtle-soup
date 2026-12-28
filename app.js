@@ -71,7 +71,7 @@ function drawLobby(_, m) {
 }
 function drawGame(G, m) {
   const my = G.cur === m.id && !G.away[m.id] && !G.idle, inG = G.order.includes(m.id), out = !inG || G.away[m.id], solve = G.mode === 'solve', asked = G.log.some(e => e.kind === 'ask' || e.kind === 'solve');
-  $('ptitle').textContent = G.title + (G.scored ? '' : '（练手）'); $('surface').textContent = G.surface;
+  $('ptitle').textContent = (G.n ? `第 ${G.n} 题 · ` : '') + G.title + (G.scored ? '' : '（练手）'); $('surface').textContent = G.surface;
   $('now').textContent = G.idle ? '都离席了，停表' : my ? (solve ? '你来还原' : '轮到你了') : `轮到 ${name(G.cur)}${solve ? '，正在还原' : ''}`;
   const st = G.order.filter(x => G.skip[x] && !G.away[x]).map(name), aw = G.order.filter(x => G.away[x]).map(name);
   $('next').textContent = [G.next !== G.cur ? `下一个：${name(G.next)}` : '', st.length ? `停一轮：${st.join('、')}` : '', aw.length ? `离席：${aw.join('、')}` : ''].filter(Boolean).join('　');
