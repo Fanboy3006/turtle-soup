@@ -10,29 +10,30 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header><h1>海龟汤</h1><nav id="tabs" hidden><button id="tab-game" type="button">牌桌</button><button id="tab-book" type="button">账本</button></nav><p id="clock"></p></header>
+<header><h1>海龟汤</h1><nav id="tabs" hidden><button id="tab-game" type="button">牌桌</button><button id="tab-book" type="button">账本</button></nav><p id="clock"></p><button id="whoami" type="button" hidden></button></header>
+<div id="bar" hidden><span id="barmsg"></span><button id="barwatch" type="button"></button></div>
 <main id="load"><p id="loadmsg">正在端汤…</p></main>
 
 <main id="join" hidden>
   <section class="pane">
-    <h2>你是谁</h2><div id="names" class="row"></div>
-    <form id="joinform" class="line"><input id="newname" maxlength="12" autocomplete="off" placeholder="都不是？写个新名字" aria-label="新名字"><button class="go">进来</button></form>
+    <p id="jroom"></p><h2>点你的名字</h2><ul id="names"></ul>
+    <form id="joinform" class="line"><input id="newname" maxlength="12" autocomplete="off" placeholder="第一次来？写个名字" aria-label="新名字"><button class="go">进来</button></form>
     <p class="err" id="joinerr" role="alert"></p>
   </section>
 </main>
 
 <main id="lobby" hidden>
-  <section class="pane"><h2>谁上桌</h2><ul id="seats"></ul><button id="sit" class="go" type="button"></button></section>
+  <section class="pane"><h2>下一局谁玩</h2><ul id="seats"></ul><button id="sit" type="button"></button></section>
   <section class="pane">
-    <h2 id="startmsg">开一局</h2>
-    <div class="row"><button id="start" class="go" type="button">开局</button><button id="practice" type="button">练手，不记分</button><button id="wait" type="button" hidden>等等</button></div>
+    <h2 id="startmsg">开一局</h2><p id="bossmsg"></p>
+    <div class="row"><button id="boss" class="go" type="button">我来当房主</button><button id="start" class="go" type="button">开局</button><button id="practice" type="button">练手，不记分</button><button id="wait" type="button">等等</button><button id="unboss" type="button">不当房主了</button><button id="lastgame" type="button">看上一局结果</button></div>
     <p id="left"></p>
     <ul id="rules">
       <li>轮到谁谁问，60 秒，只能问能用「是」或「不是」回答的话。</li>
-      <li>有把握就点「还原」，120 秒内说清整件事。没说全停一轮。</li>
-      <li>每人押 2 分，1 分是 1/8 个 pizza。一份归第一个说全的人，没人说全就退回；另一份归 MVP，由裁判遮住名字评，流局也评。</li>
-      <li>一局 35 分钟，每 10 分钟自动给一个提示。</li>
-      <li>连着两次没动静算离席，随时能回来。中途能加入，照样押分；中途离开，押的分不退。</li>
+      <li>有把握就点「还原」，120 秒内说清整件事。没说全停一轮，说全了就结束。</li>
+      <li>每道题 3 个关键点，每个点每人押 1 分，1 分是 1/8 个 pizza。打完由裁判遮住名字，给每个点各评一个 MVP，这个点的分归他；没人问到就退回。还原本身不加分。</li>
+      <li>一局 30 分钟，第 7、14、21 分钟各给一个提示，一个提示对一个关键点。</li>
+      <li>掉线会先跳过，回来自动接上。中途能加入，照样押分；中途离开，押的分不退。</li>
     </ul>
   </section>
 </main>
@@ -52,18 +53,19 @@
     <div id="modes" role="group" aria-label="这一轮做什么"><button id="m-ask" type="button">提问</button><button id="m-solve" type="button">还原</button></div>
     <textarea id="q" rows="2" maxlength="600" aria-label="你的话"></textarea><button id="send" class="go">发</button>
   </form>
-  <div id="foot"><p id="msg" role="status"></p><div class="row"><button id="skip" type="button">跳过</button><button id="again" type="button">不服，重判</button><button id="heard" type="button">我听过，换题</button><button id="enter" class="go" type="button"></button><button id="leave" type="button">离席</button><button id="quit" type="button"></button></div></div>
+  <div id="foot"><p id="msg" role="status"></p><div class="row"><button id="gboss" type="button">我来当房主</button><button id="skip" type="button">跳过</button><button id="again" type="button">不服，重判</button><button id="heard" type="button">有人听过，换题</button><button id="enter" class="go" type="button"></button><button id="leave" type="button">离席</button><button id="quit" type="button"></button></div></div>
 </main>
 
 <main id="over" hidden>
   <section class="pane"><h2 id="ohead"></h2><p id="ores"></p><div id="mvp" aria-live="polite"></div><p id="truth"></p></section>
-  <section class="pane"><h2>关键点</h2><ol id="okeys"></ol><h2>出处</h2><ul id="osrc"></ul><p id="ohash"></p><button id="close" class="go" type="button">收碗，回大厅</button><details><summary>全部问答</summary><ol id="olog"></ol></details></section>
+  <section class="pane"><h2>关键点</h2><ol id="okeys"></ol><h2>出处</h2><ul id="osrc"></ul><p id="ohash"></p><button id="close" class="go" type="button">回大厅</button><details><summary>全部问答</summary><ol id="olog"></ol></details></section>
 </main>
 
 <main id="book" hidden>
   <section class="pane"><h2>谁欠谁</h2><div id="bal"></div><p id="settle"></p><button id="paid" class="go" type="button" hidden>请过了，两清 8 分</button></section>
-  <section class="pane"><h2>流水</h2><ol id="led"></ol><h2>换设备</h2><p>在另一台设备上打开你的专属链接，就还是你。别发给别人。</p><button id="mylink" type="button">复制我的换设备链接</button></section>
+  <section class="pane"><h2>流水</h2><ol id="led"></ol></section>
 </main>
+<dialog id="dlg"><p id="dtext"></p><div class="row"><button id="yes" class="go" type="button">是我</button><button id="no" type="button">点错了</button></div></dialog>
 <p id="toast" role="alert" hidden></p>
 <script src="config.js"></script>
 <script src="app.js"></script>
