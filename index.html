@@ -7,7 +7,7 @@
 <meta name="referrer" content="no-referrer">
 <title>海龟汤</title>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;700;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=1229">
+<link rel="stylesheet" href="style.css?v=1230">
 </head>
 <body>
 <header><h1>海龟汤</h1><nav id="tabs" hidden><button id="tab-game" type="button">牌桌</button><button id="tab-book" type="button">账本</button></nav><p id="clock"></p><button id="whoami" type="button" hidden></button></header>
@@ -30,9 +30,9 @@
     <p id="left"></p>
     <ul id="rules">
       <li>轮到谁谁问，60 秒，只能问能用「是」或「不是」回答的话。</li>
-      <li>有把握就点「还原」，120 秒内说清整件事。没说全停一轮，说全了就结束。</li>
-      <li>每道题 3 个关键点，每个点每人押 1 分，1 分是 1/8 个 pizza。打完由裁判遮住名字，给每个点各评一个 MVP，这个点的分归他；没人问到就退回。还原本身不加分。</li>
-      <li>一局 30 分钟，第 7、14、21 分钟各给一个提示，一个提示对一个关键点。</li>
+      <li>有把握就点「还原」，120 秒内说清整件事。说全了就结束；没说全就停表，由其他人投票要不要停一轮，30 秒内定。</li>
+      <li>每道题 3 个关键点，每个点每人押 1 分，1 分是 1/8 个 pizza。打完由裁判遮住名字，给每个点各评一个 MVP，这个点的分归他；还原里第一次说中的点也算。没人说中就退回。还原成功本身不加分。</li>
+      <li>一局 30 分钟，共 3 个提示，一个提示对一个关键点。提示不会自动给，在玩的人谁都能按「揭提示」。</li>
       <li>掉线会先跳过，回来自动接上。中途能加入，照样押分；中途离开，押的分不退。</li>
     </ul>
   </section>
@@ -49,11 +49,12 @@
     <div id="who"><p id="now" aria-live="polite"></p><p id="next"></p><p id="hint"></p></div>
   </section>
   <section id="answers"><div id="last" aria-live="polite"></div><ol id="log"></ol></section>
+  <div id="poll" role="group" hidden><p id="pmsg"></p><div class="row"><button id="pyes" type="button"></button><button id="pno" type="button"></button></div></div>
   <form id="ask">
     <div id="modes" role="group" aria-label="这一轮做什么"><button id="m-ask" type="button">提问</button><button id="m-solve" type="button">还原</button></div>
     <textarea id="q" rows="2" maxlength="600" aria-label="你的话"></textarea><button id="send" class="go">发</button>
   </form>
-  <div id="foot"><p id="msg" role="status"></p><div class="row"><button id="gboss" type="button">我来当房主</button><button id="skip" type="button">跳过</button><button id="again" type="button">不服，重判</button><button id="heard" type="button">有人听过，换题</button><button id="enter" class="go" type="button"></button><button id="leave" type="button">离席</button><button id="quit" type="button"></button></div></div>
+  <div id="foot"><p id="msg" role="status"></p><div class="row"><button id="gboss" type="button">我来当房主</button><button id="skip" type="button">跳过</button><button id="hintbtn" type="button">揭提示</button><button id="again" type="button">不服，重判</button><button id="heard" type="button">有人听过，换题</button><button id="enter" class="go" type="button"></button><button id="leave" type="button">离席</button><button id="quit" type="button"></button></div></div>
 </main>
 
 <main id="over" hidden>
@@ -67,7 +68,7 @@
 </main>
 <dialog id="dlg"><p id="dtext"></p><div class="row"><button id="yes" class="go" type="button">是我</button><button id="no" type="button">点错了</button></div></dialog>
 <p id="toast" role="alert" hidden></p>
-<script src="config.js?v=1229"></script>
-<script src="app.js?v=1229"></script>
+<script src="config.js?v=1230"></script>
+<script src="app.js?v=1230"></script>
 </body>
 </html>

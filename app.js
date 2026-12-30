@@ -35,8 +35,7 @@ async function loop() {
 // 到点了就提醒服务器走一步；谁的页面先到都行
 function poke() {
   if (!B || !me || pending || Date.now() - lastTick < 2500) return; const G = B.G, t = now();
-  const el_ = G && G.len - (G.endAt - t) / 1000;
-  const due = B.startAt && t >= B.startAt || G && !G.over && !G.stop && (t >= G.until + 3000 || t >= G.endAt + 3000 || G.hintAt && el_ >= G.hintAt) || G?.busy && t - G.stop > 140000 || G?.over && G.rate === 'none' && !G.booked;
+  const due = B.startAt && t >= B.startAt || G && !G.over && !G.stop && (t >= G.until + 3000 || t >= G.endAt + 3000) || G?.poll && t >= G.poll.until || G?.busy && t - G.stop > 140000 || G?.over && G.rate === 'none' && !G.booked;
   if (due) { lastTick = Date.now(); call('tick').then(pull).catch(() => {}); }
   else if (G?.over && G.rate === 'need') { lastTick = Date.now() + 5000; call('rate').then(pull).catch(() => {}); }
 }
@@ -59,7 +58,7 @@ function drawJoin(G) {
   $('jroom').textContent = state(G);
   $('names').replaceChildren(...B.players.map(p => { const li = el('li'), b = el('button', '', p.name); b.type = 'button'; b.append(el('small', '', isOn(p.id) ? '在线' : '')); b.onclick = () => join({ id: p.id }); li.append(b); return li; }));
 }
-function ask(text) { return new Promise(r => { const d = $('dlg'), end = v => { d.oncancel = null; d.close(); r(v); }; $('dtext').textContent = text; $('yes').onclick = () => end(true); $('no').onclick = () => end(false); d.oncancel = () => r(false); d.showModal(); }); }
+function ask(text, y = '是我', n = '点错了') { $('yes').textContent = y; $('no').textContent = n; return new Promise(r => { const d = $('dlg'), end = v => { d.oncancel = null; d.close(); r(v); }; $('dtext').textContent = text; $('yes').onclick = () => end(true); $('no').onclick = () => end(false); d.oncancel = () => r(false); d.showModal(); }); }
 async function join(x) {
   $('joinerr').textContent = '';
   try { const r = await call('join', { id: undefined, token: undefined, ...x });
@@ -80,9 +79,9 @@ function drawLobby(G, m) {
 function ahead(G, id) { let i = G.order.indexOf(G.cur), n = 0; const s = { ...G.skip }; if (i < 0) return 0; for (let k = 0; k < G.order.length * 3; k++) { i = (i + 1) % G.order.length; const x = G.order[i]; if (G.away[x]) continue; if (s[x]) { delete s[x]; continue; } n++; if (x === id) return n; } return 0; }
 function drawGame(G, m) {
   if (G.away[m.id] === 'off' && !document.hidden && Date.now() - lastBack > 5000) { lastBack = Date.now(); setTimeout(() => press('enter')); }
-  const my = G.cur === m.id && !G.away[m.id] && !G.idle, inG = G.order.includes(m.id), out = !inG || G.away[m.id], solve = G.mode === 'solve', asked = G.log.some(e => e.kind === 'ask' || e.kind === 'solve');
+  const my = G.cur === m.id && !G.away[m.id] && !G.idle && !G.poll, inG = G.order.includes(m.id), out = !inG || G.away[m.id], solve = G.mode === 'solve', asked = G.log.some(e => e.kind === 'ask' || e.kind === 'solve');
   $('ptitle').textContent = (G.n ? `第 ${G.n} 题 · ` : '') + G.title + (G.scored ? '' : '（练手）'); $('surface').textContent = G.surface;
-  $('now').textContent = G.idle ? '都离席了，停表' : my ? (solve ? '你来还原' : '轮到你了') : `轮到 ${name(G.cur)}${solve ? '，正在还原' : ''}`;
+  $('now').textContent = G.idle ? '都离席了，停表' : G.poll ? '停表，先定停不停一轮' : my ? (solve ? '你来还原' : '轮到你了') : `轮到 ${name(G.cur)}${solve ? '，正在还原' : ''}`;
   const st = G.order.filter(x => G.skip[x] && !G.away[x]).map(name), aw = G.order.filter(x => G.away[x] || !isOn(x)).map(x => name(x) + (G.away[x] && G.away[x] !== 'off' ? '' : '（掉线）'));
   const wait = out || my || G.idle ? 0 : ahead(G, m.id);
   $('next').textContent = [out && !G.idle ? '你在旁观' : wait === 1 ? '下一个就是你' : wait ? `再过 ${wait - 1} 个人轮到你` : G.next !== G.cur ? `下一个：${name(G.next)}` : '', st.length ? `停一轮：${st.join('、')}` : '', aw.length ? `离席：${aw.join('、')}` : ''].filter(Boolean).join('　');
@@ -95,20 +94,24 @@ function drawGame(G, m) {
   else if (!e) L.replaceChildren(el('p', 'v m', '开汤'), el('p', 'q', `答案已锁定，编号 ${G.hash.slice(0, 12)}`));
   else { const k = [el('p', 'v ' + cls(verdict(e)), verdict(e)), el('p', 'q', e.kind === 'hint' ? e.q : `${name(e.who)}：${e.q || '没提问'}`)];
     if (e.links?.length) { const u = el('ul', 'links'); u.append(...e.links.map(l => { const li = el('li'); li.append(el('b', 'v ' + cls(l.ok), l.ok), l.text); return li; })); k.push(u); }
-    if (e.kind === 'solve') k.push(el('p', 'q', `说中 ${e.hits} 个关键点，共 ${e.of} 个。停一轮。`)); L.replaceChildren(...k); }
+    if (e.kind === 'solve') k.push(el('p', 'q', `说中 ${e.hits} 个关键点，共 ${e.of} 个。${e.stop ? '停一轮。' : e.stop === false ? '不停，照常轮。' : ''}`)); L.replaceChildren(...k); }
   $('log').replaceChildren(...(G.busy ? shown : shown.slice(1)).map(row));
   const la = G.log.filter(x => x.kind !== 'hint').at(-1), n = G.votes.length, here = G.order.filter(x => !G.away[x]).length;
   $('again').hidden = !(la?.kind === 'ask' && la.who === m.id && !la.re && (G.again[m.id] || 0) < 2); $('again').disabled = pending || !!G.busy;
-  $('heard').hidden = asked || B.boss !== m.id || !!G.busy || !G.scored; $('gboss').hidden = asked || !G.scored || B.boss && isOn(B.boss); $('skip').hidden = !my; $('leave').hidden = out; $('quit').hidden = out || !asked;
-  $('enter').hidden = !out; $('enter').textContent = inG ? '我回来了' : '我也玩'; $('ask').hidden = out;
+  $('heard').hidden = asked || B.boss !== m.id || !!G.busy || !G.scored; $('gboss').hidden = asked || !G.scored || B.boss && isOn(B.boss); $('skip').hidden = !my; $('leave').hidden = out || !!G.poll; $('quit').hidden = out || !asked || !!G.poll;
+  $('hintbtn').hidden = out; $('hintbtn').disabled = pending || !!G.busy || !!G.poll || G.idle || !G.hintsLeft; $('hint').textContent = G.hintsLeft ? `还有 ${G.hintsLeft} 个提示没揭` : '提示已全部揭开';
+  $('poll').hidden = !G.poll; if (G.poll) { const v = G.poll.votes, can = G.poll.of.includes(m.id), y = Object.values(v).filter(Boolean).length, n = Object.values(v).length - y; $('pmsg').textContent = `${name(G.poll.who)} 没说全，要不要停一轮？` + (can ? '' : G.poll.who === m.id ? '由别人定。' : '等在玩的人定。');
+    $('pyes').hidden = $('pno').hidden = !can; $('pyes').disabled = $('pno').disabled = pending; $('pyes').textContent = `停一轮（${y}）`; $('pno').textContent = `不停（${n}）`; $('pyes').setAttribute('aria-pressed', v[m.id] === true); $('pno').setAttribute('aria-pressed', v[m.id] === false); }
+  $('enter').hidden = !out; $('enter').textContent = inG ? '我回来了' : '我也玩'; $('ask').hidden = out || !!G.poll;
   $('quit').textContent = G.votes.includes(m.id) ? `收回散场（${n}/${here}）` : n ? `同意散场（${n}/${here}）` : '不玩了，散场'; $('msg').textContent = G.note || '';
 }
+const short = s => s.length > 60 ? s.slice(0, 60) + '…' : s;
 function drawOver(G) {
   $('ohead').textContent = G.winner ? `${name(G.winner)} 还原了` : '没人还原'; const w = G.stake - 1, paid = G.scored && w > 0;
   $('ores').textContent = !G.scored ? '练手局，不记分。' : '还原不算分，分都在 MVP 里。';
   const x = G.mvp, k = [];
   if (x) { const o = G.log[x.odd]; k.push(...x.keys.map((q, i) => { const d = el('div', 'kmvp'), h = el('p', 'mvpname', q ? name(q.who) : '没人问到'); h.prepend(el('small', '', `关键点 ${i + 1} `)); if (q && paid) h.append(el('small', '', ` +${w}`));
-      d.append(h, el('p', '', q ? `「${G.log[q.best].q}」${q.why}` : paid ? '这个点押的 1 分退回。' : '这个点不评。')); return d; }));
+      d.append(h, el('p', '', q ? `${G.log[q.best].kind === 'solve' ? '还原时说：' : ''}「${short(G.log[q.best].q)}」${q.why}` : paid ? '这个点押的 1 分退回。' : '这个点不评。')); return d; }));
     if (o) k.push(el('p', 'odd', `最离谱的一问：${name(o.who)}：${o.q}（不算分）`)); if (paid) k.push(el('p', '', '每个关键点每人押 1 分，归这个点的 MVP。')); }
   else k.push(el('p', 'big', G.rate === 'none' ? '这局不评 MVP' : G.rate === 'fail' ? 'MVP 没评出来' : '裁判在评 MVP…'), el('p', '', G.rate === 'none' ? '在场的人都至少轮到过 2 次才评。押的分全部退回。' : G.rate === 'fail' ? '试了三次都没成，押的分全部退回。' : '遮住名字，每个关键点评三次，取多数，等一小会儿。'));
   $('mvp').replaceChildren(...k); $('truth').textContent = G.truth; $('okeys').replaceChildren(...G.keys.map(t => el('li', '', t)));
@@ -128,10 +131,9 @@ function beat() {
   if (!B) return; const G = B.G, t = G?.stop || now(), live = G && !G.over;
   if (B.startAt) $('startmsg').textContent = `${Math.max(0, Math.ceil((B.startAt - now()) / 1000))} 秒后开局${B.practice ? '（练手）' : ''}`; else $('startmsg').textContent = '开一局'; if (B.startAt) $('barmsg').textContent = `${name(B.boss)} 开下一局了，${Math.max(0, Math.ceil((B.startAt - now()) / 1000))} 秒后开始。`;
   $('clock').textContent = live ? `还剩 ${mmss(Math.min(G.len, (G.endAt - t) / 1000))}` : '';
-  const my = live && G.cur === me?.id && !G.away[me.id]; document.title = my ? '轮到你了！海龟汤' : '海龟汤';
+  const my = live && G.cur === me?.id && !G.away[me.id] && !G.poll; document.title = my ? '轮到你了！海龟汤' : '海龟汤';
   if (!live) return; const full = G.mode === 'solve' ? 120 : 60, s = Math.max(0, (G.until - t) / 1000), f = Math.min(1, s / full);
-  $('sec').textContent = Math.ceil(s); $('broth').setAttribute('r', 70 * Math.sqrt(f)); $('broth').setAttribute('fill', s <= 10 ? '#d6293f' : '#e0912f');
-  const h = G.hintAt - (G.len - (G.endAt - t) / 1000); $('hint').textContent = G.hintAt ? (G.endAt - t > h * 1000 ? `下个提示 ${mmss(h)}` : '') : '提示已全部揭开';
+  $('sec').textContent = G.poll ? Math.max(0, Math.ceil((G.poll.until - now()) / 1000)) : Math.ceil(s); $('broth').setAttribute('r', 70 * Math.sqrt(f)); $('broth').setAttribute('fill', s <= 10 ? '#d6293f' : '#e0912f');
   // 时间到了，写好的自动发出去
   if (my && !G.stop && !pending && (s <= 0.4 || G.endAt - t <= 400) && $('q').value.trim() && sent !== G.id + G.log.length) { sent = G.id + G.log.length; press('ask', { q: $('q').value }); }
 }
@@ -149,6 +151,8 @@ $('whoami').onclick = () => { bye(); me = null; store.set(KEY, null); book = fal
 $('m-ask').onclick = () => press('mode', { m: 'ask' }); $('m-solve').onclick = () => press('mode', { m: 'solve' });
 $('ask').onsubmit = e => { e.preventDefault(); if ($('send').disabled) return; const q = $('q').value.trim(); if (!q) return toast('先写一句。'); press('ask', { q }); };
 $('q').onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); $('ask').requestSubmit(); } };
+$('hintbtn').onclick = async () => { const n = B.G.hints; if (await ask(`揭开第 ${n + 1} 个提示？大家都会看到，收不回来。`, '揭开', '先不揭')) press('hint', { n }); };
+$('pyes').onclick = () => press('poll', { stop: true }); $('pno').onclick = () => press('poll', { stop: false });
 for (const x of ['skip', 'again', 'heard', 'enter', 'leave', 'paid']) $(x).onclick = () => press(x);
 $('quit').onclick = () => press('quit', { on: !B.G.votes.includes(me.id) });
 // 关掉页面就告诉大家不在了
